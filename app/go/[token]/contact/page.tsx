@@ -29,10 +29,11 @@ export default function ContactPage() {
       const data = await response.json();
       setPartnerData(data);
 
-      // If contact_id already in sessionStorage, skip to location
+      // If contact_id already in sessionStorage, skip ahead
       const existingContactId = sessionStorage.getItem('contact_id');
       if (existingContactId) {
         if (data.location) {
+          sessionStorage.setItem('location_id', data.location.id);
           router.push(`/go/${params.token}/type`);
         } else {
           router.push(`/go/${params.token}/location`);
@@ -67,6 +68,7 @@ export default function ContactPage() {
 
       // If location already exists for this token, skip to type selection
       if (partnerData?.location) {
+        sessionStorage.setItem('location_id', partnerData.location.id);
         router.push(`/go/${params.token}/type`);
       } else {
         router.push(`/go/${params.token}/location`);
