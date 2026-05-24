@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
@@ -25,6 +25,48 @@ export default function IdentifyPage() {
   const [serial, setSerial] = useState('');
   const [ageRange, setAgeRange] = useState('');
   const [showHelp, setShowHelp] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleScan = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setScanning(true);
+    setScanError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/appliance-scan', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        throw new Error('Scan failed');
+      }
+
+      const result = await res.json();
+
+      if (result.brand) setBrand(result.brand);
+      if (result.model) setModel(result.model);
+      if (result.serial) setSerial(result.serial);
+      if (result.ageRange) setAgeRange(result.ageRange);
+
+      if (!result.brand && !result.model) {
+        setScanError('Could not read the label clearly. Please fill in the details manually.');
+      }
+    } catch {
+      setScanError('Scan unavailable. Please fill in the details manually.');
+    } finally {
+      setScanning(false);
+      // Reset input so the same photo can be re-scanned if needed
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleContinue = () => {
     sessionStorage.setItem('appliance_brand', brand);
@@ -42,6 +84,39 @@ export default function IdentifyPage() {
         <h1 className="text-2xl font-bold text-gray-900 mb-6">
           Appliance Details
         </h1>
+
+        {/* Photo scan */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={handleScan}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={scanning}
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 mb-6 rounded-lg border-2 border-dashed border-blue-300 bg-blue-50 text-blue-700 font-medium hover:bg-blue-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {scanning ? (
+            <>
+              <span className="animate-spin">⏳</span>
+              Scanning label…
+            </>
+          ) : (
+            <>
+              <span>📷</span>
+              Scan Label Photo
+            </>
+          )}
+        </button>
+
+        {scanError && (
+          <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+            {scanError}
+          </div>
+        )}
 
         <div className="space-y-4 mb-6">
           <Select
