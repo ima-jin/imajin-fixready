@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "check:db-pools": "node scripts/ci-guard-db-pools.mjs",
-    "test:db-pools": "node --test scripts/__tests__/ci-guard-db-pools.test.mjs"
+    "test:db-pools": "node --test scripts/__tests__/ci-guard-db-pools.test.mjs",
+    "test:db-initialization": "node --test scripts/__tests__/db-initialization.test.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.0",
