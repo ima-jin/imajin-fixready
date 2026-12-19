@@ -6,7 +6,9 @@
     "dev": "next dev --port $PORT",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:db-pools": "node scripts/ci-guard-db-pools.mjs",
+    "test:db-pools": "node --test scripts/__tests__/ci-guard-db-pools.test.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.0",
