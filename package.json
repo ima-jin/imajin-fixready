@@ -6,7 +6,12 @@
     "dev": "next dev --port $PORT",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:db-pools": "node scripts/ci-guard-db-pools.mjs",
+    "test:db-pools": "node --test scripts/__tests__/ci-guard-db-pools.test.mjs",
+    "test:db-initialization": "node --test scripts/__tests__/db-initialization.test.mjs",
+    "test:db-policy": "node --test scripts/__tests__/db-pool-policy.test.mjs",
+    "check:db-client-bundle": "node scripts/check-db-client-bundle.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.0",
@@ -18,7 +23,7 @@
     "qrcode": "^1.5.3",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@ima-jin/db": "^0.8.0"
+    "@ima-jin/db": "^0.9.6"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
